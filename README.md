@@ -27,7 +27,7 @@ Add an entry to the `devotionals` list in `devotionals.json`:
 
 - Use `*word*` for italics and `**word**` for bold.
 - An entry stays hidden until its date arrives, so you can load devotionals ahead of time.
-- If two devotionals share a date, the second one's link ends in `-2`, the third's in `-3`, and so on.
+- Each day has one devotional. `written` records the day it was actually written.
 
 ## Publishing on GitHub Pages
 
