@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<script>
+  /* Pick the theme before anything paints: saved choice, else the phone's setting. */
+  (function() {
+    var t = null;
+    try { t = localStorage.getItem('chr-theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') {
+      t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+    if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d');
+  })();
+</script>
+<title>Confessions of a Happy Ragamuffin</title>
+<meta name="description" content="Daily devotionals from the 365 Happy Verses, written by Pop." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..800;1,14..32,400..700&display=swap" rel="stylesheet" />
+
+<style>
+  /* ── Confessions of a Happy Ragamuffin · "Gallery" theme ─────────────
+     Same look as the Fireside Bible reader: white space, black type,
+     one red accent, Inter throughout. */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:           #ffffff;
+    --parchment:    #f5f5f3;
+    --ink:          #0a0a0a;
+    --ink-soft:     #262626;
+    --dim:          #8a8a8a;
+    --accent:       #c8102e;
+    --gold:         #9b7b52;
+    --rule:         #e4e4e4;
+    --rule-strong:  #0a0a0a;
+    --hover:        #f2f2f0;
+    --glass:        rgba(255,255,255,.92);
+    --on-ink:       #ffffff;
+    --scrim:        rgba(10,10,10,.55);
+    --sidebar-w:    300px;
+    --header-h:     56px;
+    --footer-h:     68px;
+    --font:         'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --ease:         cubic-bezier(.4,0,.2,1);
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:           #0d0d0d;
+    --parchment:    #1a1a1a;
+    --ink:          #f5f5f5;
+    --ink-soft:     #d0d0d0;
+    --dim:          #8f8f8f;
+    --accent:       #ff4757;
+    --gold:         #c9a878;
+    --rule:         #2b2b2b;
+    --rule-strong:  #4a4a4a;
+    --hover:        #1d1d1d;
+    --glass:        rgba(13,13,13,.9);
+    --on-ink:       #0d0d0d;
+    --scrim:        rgba(0,0,0,.7);
+  }
+  html[data-theme="dark"] #about-panel { background: #161616; border: 1px solid var(--rule); }
+  html, body, #reader, #sidebar, #topbar, #nav-bar {
+    transition: background-color .25s, color .25s, border-color .25s;
+  }
+
+  html { height: 100%; -webkit-text-size-adjust: 100%; }
+  body {
+    height: 100%; font-family: var(--font);
+    background: var(--bg); color: var(--ink);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection { background: var(--accent); color: #fff; }
+  button { font-family: var(--font); -webkit-tap-highlight-color: transparent; }
+
+  /* ── Topbar ───────────────────────────────────────────────────────── */
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+    background: var(--glass);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
+    display: flex; align-items: center;
+    padding: 0 12px 0 8px; gap: 10px;
+    border-bottom: 1px solid var(--rule); z-index: 100;
+  }
+  #menu-toggle {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 5px; padding: 4px; min-width: 44px; min-height: 44px;
+  }
+  #menu-toggle span {
+    display: block; width: 20px; height: 2px; background: var(--ink);
+    transition: transform .3s var(--ease), opacity .3s;
+  }
+  body.nav-open #menu-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  body.nav-open #menu-toggle span:nth-child(2) { opacity: 0; }
+  body.nav-open #menu-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  #topbar-title {
+    font-size: 1rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink);
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #topbar-title::after {
+    content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 3px;
+    background: var(--accent); border-radius: 50%; vertical-align: baseline;
+  }
+  #topbar-title .short { display: none; }
+
+  #theme-btn {
+    background: none; border: 1px solid var(--rule); color: var(--ink);
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  }
+  #theme-btn svg { width: 16px; height: 16px; }
+  #theme-btn .sun { display: none; }
+  html[data-theme="dark"] #theme-btn .sun { display: block; }
+  html[data-theme="dark"] #theme-btn .moon { display: none; }
+
+  #today-btn, #about-btn {
+    background: none; border: 1px solid var(--rule); color: var(--ink);
+    font-size: .72rem; font-weight: 600; letter-spacing: .02em;
+    padding: 0 12px; height: 32px; cursor: pointer; border-radius: 999px;
+    transition: background .2s, border-color .2s, color .2s;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  #today-btn { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  #today-btn:active { background: var(--accent); border-color: var(--accent); }
+  #about-btn:active, #theme-btn:active { background: var(--hover); border-color: var(--ink); }
+  @media (hover: hover) {
+    #about-btn:hover, #theme-btn:hover { border-color: var(--ink); }
+    #today-btn:hover { background: var(--accent); border-color: var(--accent); }
+  }
+
+  /* ── Sidebar (archive) ────────────────────────────────────────────── */
+  #sidebar {
+    position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--sidebar-w);
+    background: var(--bg); border-right: 1px solid var(--rule);
+    display: flex; flex-direction: column; z-index: 90;
+    transform: translateX(calc(-1 * var(--sidebar-w)));
+    transition: transform .35s var(--ease);
+  }
+  body.nav-open #sidebar { transform: translateX(0); }
+  #sidebar-inner {
+    overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; padding: 8px 0 32px;
+    scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+  }
+  #search {
+    margin: 14px 18px 4px; width: calc(100% - 36px);
+    font: inherit; font-size: .9rem; color: var(--ink);
+    background: var(--parchment); border: 1px solid var(--rule); border-radius: 999px;
+    padding: 9px 14px; outline: none;
+  }
+  #search:focus { border-color: var(--ink); }
+  .month-label {
+    font-size: .66rem; font-weight: 700; letter-spacing: .16em; color: var(--accent);
+    text-transform: uppercase; padding: 18px 22px 6px;
+  }
+  .entry-row {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 9px 18px 9px 22px; cursor: pointer; color: var(--ink);
+    border-left: 3px solid transparent; user-select: none;
+    transition: background .15s;
+  }
+  .entry-row:active { background: var(--hover); }
+  @media (hover: hover) { .entry-row:hover { background: var(--hover); } }
+  .entry-row.active { border-left-color: var(--accent); background: var(--hover); }
+  .entry-day {
+    font-size: .95rem; font-weight: 800; letter-spacing: -.02em;
+    min-width: 22px; text-align: right; color: var(--gold);
+  }
+  .entry-text { min-width: 0; }
+  .entry-title {
+    display: block; font-size: .92rem; font-weight: 600; letter-spacing: -.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .entry-ref { display: block; font-size: .74rem; color: var(--dim); margin-top: 1px; }
+  .no-results { padding: 18px 22px; color: var(--dim); font-size: .9rem; font-style: italic; }
+
+  #overlay {
+    display: none; position: fixed; inset: var(--header-h) 0 0 0;
+    background: var(--scrim); z-index: 80;
+  }
+  body.nav-open #overlay { display: block; }
+
+  /* ── Reader ───────────────────────────────────────────────────────── */
+  #reader {
+    position: fixed; top: var(--header-h); left: 0; right: 0; bottom: var(--footer-h);
+    overflow-y: scroll; -webkit-overflow-scrolling: touch; background: var(--bg); z-index: 10;
+  }
+  #content-wrap { max-width: 640px; margin: 0 auto; padding: 64px 36px 64px; width: 100%; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .fadein { animation: fadeIn .3s var(--ease); }
+
+  #notice {
+    font-size: .85rem; color: var(--dim); font-style: italic;
+    border: 1px dashed var(--rule); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 28px; display: none;
+  }
+  #notice.show { display: block; }
+
+  #devo-date {
+    font-size: .72rem; font-weight: 700; letter-spacing: .16em; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  #devo-title {
+    font-size: 3rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.04; color: var(--ink);
+  }
+  .ornament { display: block; width: 44px; height: 4px; background: var(--accent); margin: 28px 0 30px; }
+
+  #devo-ref {
+    font-size: .78rem; font-weight: 700; color: var(--ink);
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  #devo-verse {
+    font-style: italic; font-size: 1.18rem; line-height: 1.6; color: var(--ink);
+    padding: 2px 0 2px 18px; margin-bottom: 34px; border-left: 3px solid var(--accent);
+  }
+  #devo-body { font-size: 1.1rem; line-height: 1.75; color: var(--ink-soft); letter-spacing: -.003em; }
+  #devo-body p { margin-bottom: 1.25em; }
+  #devo-body em { color: var(--ink); }
+  #devo-body strong { color: var(--ink); font-weight: 700; }
+
+  #devo-prayer {
+    margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--rule);
+    font-size: 1.06rem; line-height: 1.7; color: var(--ink); font-style: italic;
+  }
+  #devo-prayer .label {
+    font-style: normal; font-size: .68rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 8px;
+  }
+
+  #share-row { margin-top: 36px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: none; border: 1px solid var(--rule); border-radius: 999px;
+    font-size: .76rem; font-weight: 600; color: var(--ink);
+    padding: 9px 15px; cursor: pointer; min-height: 38px;
+  }
+  .pill:active { background: var(--hover); border-color: var(--ink); }
+  @media (hover: hover) { .pill:hover { border-color: var(--ink); } }
+
+  #splash { text-align: center; padding-top: 12vh; }
+  #splash h2 { font-size: 2.4rem; font-weight: 800; letter-spacing: -.03em; margin-bottom: 12px; }
+  #splash p { font-size: 1.05rem; font-style: italic; color: var(--dim); }
+
+  /* ── Bottom nav ───────────────────────────────────────────────────── */
+  #nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: var(--footer-h);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 0 14px; padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--rule); background: var(--glass);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px); z-index: 100;
+  }
+  .nav-btn {
+    background: none; border: 1px solid var(--rule); color: var(--ink);
+    font-size: .82rem; font-weight: 600; padding: 0 16px; height: 44px; min-width: 44px;
+    cursor: pointer; border-radius: 999px; display: flex; align-items: center; gap: 8px;
+    transition: background .2s, border-color .2s, color .2s; flex-shrink: 0;
+  }
+  #btn-next { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  .nav-btn:active { background: var(--hover); border-color: var(--ink); }
+  #btn-next:active { background: var(--accent); border-color: var(--accent); }
+  .nav-btn:disabled { opacity: .25; cursor: default; }
+  @media (hover: hover) {
+    .nav-btn:not(:disabled):hover { border-color: var(--ink); }
+    #btn-next:not(:disabled):hover { background: var(--accent); border-color: var(--accent); }
+  }
+  #nav-center {
+    font-size: .72rem; font-weight: 500; color: var(--dim);
+    text-align: center; line-height: 1.3; min-width: 0; overflow: hidden;
+  }
+  #nav-center strong {
+    display: block; color: var(--ink); font-weight: 700; font-size: .85rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── About modal ──────────────────────────────────────────────────── */
+  #about-backdrop {
+    display: none; position: fixed; inset: 0; background: var(--scrim);
+    z-index: 200; align-items: center; justify-content: center; padding: 16px;
+  }
+  #about-backdrop.open { display: flex; }
+  #about-panel {
+    background: var(--bg); border-radius: 14px; width: 100%; max-width: 600px; max-height: 85vh;
+    display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,.25); overflow: hidden;
+  }
+  #about-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 10px 10px 22px; border-bottom: 1px solid var(--rule); flex-shrink: 0;
+  }
+  #about-header h2 {
+    font-size: .7rem; font-weight: 700; letter-spacing: .14em; color: var(--accent); text-transform: uppercase;
+  }
+  #about-close {
+    background: none; border: none; font-size: 1.1rem; color: var(--ink); cursor: pointer;
+    min-width: 44px; min-height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #about-close:active { background: var(--hover); }
+  #about-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 26px 26px 34px; }
+  #about-body h1 {
+    font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--ink);
+    margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--rule-strong);
+  }
+  #about-body p { font-size: .98rem; line-height: 1.7; color: var(--ink-soft); margin-bottom: .9em; }
+  #about-body strong { color: var(--ink); }
+  #about-body .count { color: var(--dim); font-size: .85rem; margin-top: 18px; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: calc(var(--footer-h) + 16px);
+    transform: translateX(-50%) translateY(10px); opacity: 0;
+    background: var(--ink); color: var(--on-ink); font-size: .8rem; font-weight: 600;
+    padding: 10px 16px; border-radius: 999px; z-index: 300; pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── Desktop ──────────────────────────────────────────────────────── */
+  @media (min-width: 860px) {
+    #reader  { left: var(--sidebar-w); transition: left .35s var(--ease); }
+    #nav-bar { left: var(--sidebar-w); transition: left .35s var(--ease); padding: 0 24px; }
+    body.nav-closed #reader, body.nav-closed #nav-bar { left: 0; }
+    #overlay { display: none !important; }
+    #devo-title { font-size: 3.4rem; }
+  }
+  /* ── Mobile ───────────────────────────────────────────────────────── */
+  @media (max-width: 859px) {
+    #content-wrap { padding: 36px 22px 44px; }
+    #devo-title { font-size: 2.3rem; }
+    #devo-body  { font-size: 1.04rem; }
+  }
+  @media (max-width: 520px) {
+    #topbar-title .full { display: none; }
+    #topbar-title .short { display: inline; }
+  }
+  @media (max-width: 400px) {
+    #today-btn, #about-btn { padding: 0 10px; }
+    #topbar { gap: 6px; }
+    .nav-btn { padding: 0 14px; }
+    .nav-btn .lbl { display: none; }
+  }
+</style>
+</head>
+<body class="nav-closed">
+
+<header id="topbar">
+  <button id="menu-toggle" aria-label="Show all devotionals"><span></span><span></span><span></span></button>
+  <div id="topbar-title"><span class="full">Confessions of a Happy Ragamuffin</span><span class="short">Happy Ragamuffin</span></div>
+  <button id="theme-btn" aria-label="Switch theme">
+    <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12h2.5M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+  </button>
+  <button id="today-btn">Today</button>
+  <button id="about-btn">About</button>
+</header>
+
+<div id="overlay"></div>
+
+<nav id="sidebar" aria-label="All devotionals">
+  <input id="search" type="search" placeholder="Search title, verse, or word" aria-label="Search devotionals" />
+  <div id="sidebar-inner"></div>
+</nav>
+
+<main id="reader">
+  <div id="content-wrap">
+    <div id="splash"><h2>Loading…</h2><p>Pulling up today's devotional.</p></div>
+    <article id="devo" style="display:none">
+      <div id="notice"></div>
+      <div id="devo-date"></div>
+      <h1 id="devo-title"></h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <div id="devo-ref"></div>
+      <blockquote id="devo-verse"></blockquote>
+      <div id="devo-body"></div>
+      <div id="devo-prayer"><span class="label">Prayer</span><div id="devo-prayer-text"></div></div>
+      <div id="share-row">
+        <button class="pill" id="copy-link">Copy link</button>
+        <button class="pill" id="copy-post">Copy for Facebook</button>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer id="nav-bar">
+  <button class="nav-btn" id="btn-prev" disabled><span>&#8592;</span><span class="lbl">Earlier</span></button>
+  <div id="nav-center"><strong id="nav-label">&#8212;</strong><span id="nav-sub"></span></div>
+  <button class="nav-btn" id="btn-next" disabled><span class="lbl">Later</span><span>&#8594;</span></button>
+</footer>
+
+<div id="about-backdrop" role="dialog" aria-modal="true" aria-labelledby="about-heading">
+  <div id="about-panel">
+    <div id="about-header"><h2 id="about-heading">About</h2><button id="about-close" aria-label="Close">&#10005;</button></div>
+    <div id="about-body">
+      <h1>Confessions of a Happy Ragamuffin</h1>
+      <p>These are daily devotionals drawn from a list of 365 "happy verses," passages about joy, gladness and delight in God.</p>
+      <p>I call them <strong>confessions</strong> because I write them from the middle of the road, not the finish line. I haven't arrived. These are stories from my own life, from the Navy, from ministry, from family and from ordinary days, told honestly next to the Word that keeps finding me in them.</p>
+      <p>A new one goes up most days. It opens to today's devotional. Use the arrows to move between days, or the menu to browse and search them all.</p>
+      <p>— Pop</p>
+      <p class="count" id="about-count"></p>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var DATA_URL = './devotionals.json';
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  var entries = [];   // sorted oldest → newest, only those on or before today
+  var current = -1;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function parseKey(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function longDate(k) { var d = parseKey(k); return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function shortDate(k) { var d = parseKey(k); return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  /* Light inline formatting: **bold** and *italic* */
+  function fmt(s) {
+    return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+  }
+  function paras(text) {
+    return (Array.isArray(text) ? text : String(text).split(/\n\s*\n/))
+      .map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+
+  /* ── Theme ── */
+  $('theme-btn').addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#0d0d0d' : '#ffffff');
+    try { localStorage.setItem('chr-theme', t); } catch (e) {}
+  });
+
+  /* ── Sidebar ── */
+  var desktop = window.matchMedia('(min-width: 860px)');
+  function setNav(open) {
+    document.body.classList.toggle('nav-open', open);
+    document.body.classList.toggle('nav-closed', !open);
+  }
+  $('menu-toggle').addEventListener('click', function () { setNav(!document.body.classList.contains('nav-open')); });
+  $('overlay').addEventListener('click', function () { setNav(false); });
+
+  function buildList(filter) {
+    var inner = $('sidebar-inner');
+    var q = (filter || '').trim().toLowerCase();
+    var html = '', lastMonth = '', shown = 0;
+    for (var i = entries.length - 1; i >= 0; i--) {
+      var e = entries[i];
+      if (q) {
+        var hay = (e.title + ' ' + e.ref + ' ' + e.verse + ' ' + paras(e.body).join(' ') + ' ' + e.prayer).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      var d = parseKey(e.date);
+      var m = MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+      if (m !== lastMonth) { html += '<div class="month-label">' + m + '</div>'; lastMonth = m; }
+      html += '<div class="entry-row' + (i === current ? ' active' : '') + '" data-i="' + i + '" role="button" tabindex="0">' +
+        '<span class="entry-day">' + d.getDate() + '</span>' +
+        '<span class="entry-text"><span class="entry-title">' + esc(e.title) + '</span>' +
+        '<span class="entry-ref">' + esc(e.ref) + '</span></span></div>';
+      shown++;
+    }
+    inner.innerHTML = shown ? html : '<div class="no-results">Nothing matches that search.</div>';
+  }
+  $('sidebar-inner').addEventListener('click', function (ev) {
+    var row = ev.target.closest('.entry-row');
+    if (!row) return;
+    show(+row.getAttribute('data-i'), true);
+    if (!desktop.matches) setNav(false);
+  });
+  $('sidebar-inner').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target.classList.contains('entry-row')) ev.target.click();
+  });
+  $('search').addEventListener('input', function () { buildList(this.value); });
+
+  /* ── Render one devotional ── */
+  function show(i, push, notice) {
+    if (i < 0 || i >= entries.length) return;
+    current = i;
+    var e = entries[i];
+    $('splash').style.display = 'none';
+    var art = $('devo');
+    art.style.display = '';
+    art.classList.remove('fadein'); void art.offsetWidth; art.classList.add('fadein');
+
+    $('notice').textContent = notice || '';
+    $('notice').classList.toggle('show', !!notice);
+    $('devo-date').textContent = longDate(e.date);
+    $('devo-title').textContent = e.title;
+    $('devo-ref').textContent = e.ref;
+    $('devo-verse').textContent = '“' + e.verse.replace(/^["“]|["”]$/g, '') + '”';
+    $('devo-body').innerHTML = paras(e.body).map(function (p) { return '<p>' + fmt(p) + '</p>'; }).join('');
+    $('devo-prayer-text').innerHTML = paras(e.prayer).map(fmt).join('<br><br>');
+    document.title = e.title + ' · Confessions of a Happy Ragamuffin';
+
+    $('btn-prev').disabled = i === 0;
+    $('btn-next').disabled = i === entries.length - 1;
+    $('nav-label').textContent = shortDate(e.date);
+    $('nav-sub').textContent = (i + 1) + ' of ' + entries.length;
+    $('today-btn').style.visibility = (i === entries.length - 1) ? 'hidden' : 'visible';
+
+    $('reader').scrollTop = 0;
+    if (push) history.pushState({ i: i }, '', '#' + e.key);
+    buildList($('search').value);
+    var act = document.querySelector('.entry-row.active');
+    if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+  }
+
+  function showLatest(push) {
+    var tk = todayKey();
+    var last = entries.length - 1;
+    var note = entries[last].date === tk ? '' :
+      'Today’s devotional isn’t up yet. Here’s the most recent one.';
+    show(last, push, note);
+  }
+
+  function route() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, ''));
+    for (var i = 0; i < entries.length; i++) if (entries[i].key === h) return show(i, false);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(h)) {
+      // No entry that day: show the closest earlier one
+      var j = -1;
+      for (var k = 0; k < entries.length; k++) if (entries[k].date < h) j = k;
+      if (j >= 0) return show(j, false, 'There’s no devotional for ' + longDate(h) + '. Here’s the one before it.');
+    }
+    showLatest(false);
+  }
+
+  $('btn-prev').addEventListener('click', function () { show(current - 1, true); });
+  $('btn-next').addEventListener('click', function () { show(current + 1, true); });
+  $('today-btn').addEventListener('click', function () { showLatest(true); });
+  window.addEventListener('popstate', route);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.target.tagName === 'INPUT' || $('about-backdrop').classList.contains('open')) return;
+    if (ev.key === 'ArrowLeft' && current > 0) show(current - 1, true);
+    if (ev.key === 'ArrowRight' && current < entries.length - 1) show(current + 1, true);
+  });
+
+  /* Swipe left/right on phones */
+  var sx = null, sy = null;
+  $('reader').addEventListener('touchstart', function (ev) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
+  $('reader').addEventListener('touchend', function (ev) {
+    if (sx === null) return;
+    var dx = ev.changedTouches[0].clientX - sx, dy = ev.changedTouches[0].clientY - sy;
+    sx = sy = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0 && current < entries.length - 1) show(current + 1, true);
+      if (dx > 0 && current > 0) show(current - 1, true);
+    }
+  }, { passive: true });
+
+  /* ── Share ── */
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+  function copy(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg); }, function () { fallback(text, msg); });
+    } else fallback(text, msg);
+  }
+  function fallback(text, msg) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); toast(msg); } catch (e) { toast('Couldn’t copy'); }
+    document.body.removeChild(ta);
+  }
+  function plain(s) { return String(s).replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1'); }
+  $('copy-link').addEventListener('click', function () {
+    var e = entries[current];
+    copy(location.href.split('#')[0] + '#' + e.key, 'Link copied');
+  });
+  $('copy-post').addEventListener('click', function () {
+    var e = entries[current];
+    var txt = e.title + '\n\n📖 ' + e.ref + '\n“' + e.verse.replace(/^["“]|["”]$/g, '') + '”\n\n' +
+      paras(e.body).map(plain).join('\n\n') + '\n\n🙏 PRAYER\n' + paras(e.prayer).map(plain).join('\n\n');
+    copy(txt, 'Copied for Facebook');
+  });
+
+  /* ── About ── */
+  $('about-btn').addEventListener('click', function () { $('about-backdrop').classList.add('open'); });
+  $('about-close').addEventListener('click', function () { $('about-backdrop').classList.remove('open'); });
+  $('about-backdrop').addEventListener('click', function (ev) { if (ev.target === this) this.classList.remove('open'); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') $('about-backdrop').classList.remove('open'); });
+
+  /* ── Load ── */
+  fetch(DATA_URL, { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) {
+      var tk = todayKey();
+      // Entries dated in the future stay hidden until their day arrives.
+      entries = (data.devotionals || data).filter(function (e) { return e.date <= tk; })
+        .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      // Some days have more than one devotional: give each its own link (2026-10-02, 2026-10-02-2, ...)
+      var seen = {};
+      entries.forEach(function (e) { seen[e.date] = (seen[e.date] || 0) + 1; e.key = seen[e.date] > 1 ? e.date + '-' + seen[e.date] : e.date; });
+      if (!entries.length) {
+        $('splash').innerHTML = '<h2>Coming soon</h2><p>The first devotional hasn’t gone up yet.</p>';
+        return;
+      }
+      $('about-count').textContent = entries.length + ' devotional' + (entries.length === 1 ? '' : 's') + ' so far.';
+      if (desktop.matches) setNav(true);
+      route();
+    })
+    .catch(function (err) {
+      $('splash').innerHTML = '<h2>Couldn’t load</h2><p>' + esc(err.message) +
+        '. Make sure devotionals.json is in the same folder as this page.</p>';
+    });
+})();
+</script>
+</body>
+</html>
